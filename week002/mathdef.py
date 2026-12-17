@@ -16,41 +16,75 @@ import math
 def amplitude(f,t):
     return math.sin(2*math.pi*f*t)
 
-fs = 8
-f = 1
-t = 1/f
+def noise_amplitude(f,t):
+    return 0.2*math.sin(2*math.pi*f*t)
 
-sample=[amplitude(f,n/fs) for n in range(fs)]
-
-handvalue = 1
-defvalue=amplitude(f,t/4)
-idx=round(t/4*fs)
-
-print(f"手算：sin(2π·1·0.25) = sin(π/2) = {handvalue}")
-print(f"函数输出：{defvalue:.12f}")
-print(f"索引为{idx},对应的采样点值为{sample[idx]:.12f}")
-print(f"采样点值与手算值的差值为{abs(sample[idx]-handvalue):.12f}")
-
-clean=[0.0 if abs(x) < 1e-12 else x for x in sample]
-print(f"采样点值清理后为{clean}")
-
-check_indices = [0, 2, 4, 6]
-expected = [0.0, 1.0, 0.0, -1.0]
-tolerance = 1e-9
-
-
-for idx, exp in zip(check_indices, expected):
-    actual = sample[idx]
-    err = abs(actual - exp)
-
-    if exp == 0.0:
-        ok = abs(actual) < tolerance       # 零附近用绝对误差
+def mix(a,b):
+    if len(a) != len(b):
+        raise ValueError("Both lists must have the same length.")
     else:
-        ok = err < tolerance
+        result = []
+        for i in range(len(a)):
+            result.append(a[i] + b[i])
+        return result
 
-    print(f"第 {idx} 点：实际={actual:.12f}，期望={exp}，绝对误差={err:.3e}，{'通过' if ok else '失败'}")
-    assert ok, f"第 {idx} 点验收失败"
+def denoise(a,b):
+    if len(a) != len(b):
+        raise ValueError("Both lists must have the same length.")
+    else:
+        result = []
+        for i in range(len(a)):
+            result.append(a[i] - b[i])
+        return result
 
-print("验收通过")
+def main():
+    fs = 8
+    f = 1
+    t = 1/f
+    fn = 2
+    tn = 1/fn
+
+    sample=[amplitude(f,n/fs) for n in range(fs)]
+
+    handvalue = 1
+    defvalue=amplitude(f,t/4)
+    idx=round(t/4*fs)
+
+    print(f"手算：sin(2π·1·0.25) = sin(π/2) = {handvalue}")
+    print(f"函数输出：{defvalue:.12f}")
+    print(f"索引为{idx},对应的采样点值为{sample[idx]:.12f}")
+    print(f"采样点值与手算值的差值为{abs(sample[idx]-handvalue):.12f}")
+
+    clean = [0.0 if abs(x) < 1e-12 else x for x in sample]
+    noise = [noise_amplitude(fn,n/fs) for n in range(fs-1)]
+    mixed = mix(clean, noise)
+    denoised = denoise(mixed, noise)
+    
+    print(f"采样点值清理后为{clean}")
+
+    check_indices = [0, 2, 4, 6]
+    expected = [0.0, 1.0, 0.0, -1.0]
+    tolerance = 1e-9
+
+
+    for idx, exp in zip(check_indices, expected):
+        actual = sample[idx]
+        err = abs(actual - exp)
+
+        if exp == 0.0:
+            ok = abs(actual) < tolerance       # 零附近用绝对误差
+        else:
+            ok = err < tolerance
+
+        print(f"第 {idx} 点：实际={actual:.12f}，期望={exp}，绝对误差={err:.3e}，{'通过' if ok else '失败'}")
+        assert ok, f"第 {idx} 点验收失败"
+
+    print("验收通过")
+    print(f"噪声信号为{[round(noise[i],3) for i in range(len(noise))]}")
+    print(f"混合信号为{[round(mixed[i],3) for i in range(3)]}")
+    print(f"去噪信号为{[round(denoised[i],3) for i in range(len(denoised))]}")
+
+if __name__ == "__main__":
+    main()
 
 
