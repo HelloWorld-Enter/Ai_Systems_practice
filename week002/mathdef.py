@@ -37,12 +37,24 @@ def denoise(a,b):
             result.append(a[i] - b[i])
         return result
 
+def sample_count(seconds, hz, include_end=False):
+    n = seconds*hz
+    n = int(round(n))
+    if include_end:
+        n += 1
+    return n
+
+def sample_print(noise, mixed, denoised):
+    print(f"噪声信号为{[round(noise[i],3) for i in range(len(noise))]}")
+    print(f"混合信号为{[round(mixed[i],3) for i in range(3)]}")
+    print(f"去噪信号为{[round(denoised[i],3) for i in range(len(denoised))]}")
+
 def main():
-    fs = 8
-    f = 1
-    t = 1/f
-    fn = 2
-    tn = 1/fn
+    fs = 8            #采样率
+    f = 1             #信号频率
+    t = 1/f           #信号周期
+    fn = 2            #噪声频率
+    tn = 1/fn         #噪声周期
 
     sample=[amplitude(f,n/fs) for n in range(fs)]
 
@@ -56,7 +68,7 @@ def main():
     print(f"采样点值与手算值的差值为{abs(sample[idx]-handvalue):.12f}")
 
     clean = [0.0 if abs(x) < 1e-12 else x for x in sample]
-    noise = [noise_amplitude(fn,n/fs) for n in range(fs-1)]
+    noise = [noise_amplitude(fn,n/fs) for n in range(fs)]
     mixed = mix(clean, noise)
     denoised = denoise(mixed, noise)
     
