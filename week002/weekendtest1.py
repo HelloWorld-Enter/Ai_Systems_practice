@@ -20,16 +20,21 @@ def main():
     threshold = 0.6
     print(find_indexs(samples, threshold))  # Expected output: [1]
 
-    # Boundary test 边界测试就是边界旁边的数值输入进行测试，通俗易懂（无奈.jpg）
+    # Boundary test 
     samples = [0.4, -0.4, 0.5]
     threshold = 0.4
     print(find_indexs(samples, threshold))  # Expected output: [2]
 
-    # White Boundary test
+    # Boundary test It's important to test the boundary condition where the sample value is exactly equal to the threshold. In this case, the function should not include the index of the sample that is equal to the threshold, as we are looking for values strictly greater than the threshold.
     samples = []
     threshold = 0.4
     print(find_indexs(samples, threshold))  # Expected output: []
 
+    # The time complexity
+    # The time complexity of the find_indexs function is O(n), where n is the number of samples in the input list.
+    # The space complexity
+    # The space complexity of the find_indexs function is O(k), where k is the number of indices that satisfy the condition (i.e., the number of samples whose absolute values are strictly greater than the threshold). In the worst case, k can be equal to n, leading to a space complexity of O(n).
+    
 if __name__ == "__main__":
     main()
 
